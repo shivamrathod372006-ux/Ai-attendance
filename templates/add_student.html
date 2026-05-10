@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Add Student{% endblock %}
+{% block content %}
+<h2 style="margin-bottom:1.5rem">➕ Add New Student</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+  <div class="card">
+    <h3 style="margin-bottom:1rem">📷 Capture Face Samples</h3>
+    <p style="color:#64748b;font-size:.85rem;margin-bottom:1rem">We need <b>5 photos</b> of the student's face for accurate recognition. Click "Capture" 5 times with slightly different angles.</p>
+    <video id="video" width="100%" style="border-radius:8px;background:#000" autoplay></video>
+    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+      <button onclick="startCamera()" class="btn btn-primary btn-sm">📷 Start Camera</button>
+      <button onclick="captureFrame()" class="btn btn-success btn-sm" id="captureBtn" disabled>📸 Capture (<span id="count">0</span>/5)</button>
+      <button onclick="resetCaptures()" class="btn btn-warning btn-sm">🔄 Reset</button>
+    </div>
+    <div id="previews" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem"></div>
+    <div id="faceStatus" style="margin-top:.5rem;font-size:.85rem;color:#64748b"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem">📝 Student Details</h3>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="studentName" placeholder="e.g. Arjun Sharma">
+    </div>
+    <div class="form-group">
+      <label>Roll Number</label>
+      <input type="text" id="studentRoll" placeholder="e.g. CS2024001">
+    </div>
+    <div id="msgBox" style="display:none" class="alert"></div>
+    <button onclick="submitStudent()" class="btn btn-primary" id="submitBtn" style="width:100%">✅ Register Student</button>
+    <a href="{{ url_for('dashboard') }}" class="btn" style="width:100%;text-align:center;margin-top:.5rem;background:#f1f5f9;color:#374151">← Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+let capturedFaces = [];
+let stream = null;
+const video = document.getElementById('video');
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = stream;
+    document.getElementById('captureBtn').disabled = false;
+    document.getElementById('faceStatus').textContent = '✅ Camera started. Position face in center and click Capture.';
+  } catch(e) {
+    document.getElementById('faceStatus').textContent = '❌ Cannot access camera: ' + e.message;
+  }
+}
+
+function captureFrame() {
+  if (capturedFaces.length >= 5) { alert('Already captured 5 photos!'); return; }
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+  capturedFaces.push(dataUrl);
+  document.getElementById('count').textContent = capturedFaces.length;
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:6px;border:2px solid #10b981';
+  document.getElementById('previews').appendChild(img);
+  document.getElementById('faceStatus').textContent = `✅ Captured ${capturedFaces.length}/5. ${capturedFaces.length < 5 ? 'Please capture more with slight angle change.' : 'All done! Fill details and register.'}`;
+}
+
+function resetCaptures() {
+  capturedFaces = [];
+  document.getElementById('count').textContent = '0';
+  document.getElementById('previews').innerHTML = '';
+  document.getElementById('faceStatus').textContent = '';
+}
+
+async function submitStudent() {
+  const name = document.getElementById('studentName').value.trim();
+  const roll = document.getElementById('studentRoll').value.trim();
+  const msg = document.getElementById('msgBox');
+  if (!name || !roll) { showMsg('Please enter name and roll number.', false); return; }
+  if (capturedFaces.length < 3) { showMsg('Please capture at least 3 face photos.', false); return; }
+  document.getElementById('submitBtn').textContent = '⏳ Registering...';
+  document.getElementById('submitBtn').disabled = true;
+  try {
+    const res = await fetch('/add_student', {
+      method: 'POST',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({ name, roll, faces: capturedFaces.join('|') })
+    });
+    const data = await res.json();
+    showMsg(data.message, data.success);
+    if (data.success) {
+      setTimeout(() => window.location.href = '/dashboard', 1500);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    }
+  } catch(e) { showMsg('Error: ' + e.message, false); }
+  document.getElementById('submitBtn').textContent = '✅ Register Student';
+  document.getElementById('submitBtn').disabled = false;
+}
+
+function showMsg(text, success) {
+  const el = document.getElementById('msgBox');
+  el.className = 'alert ' + (success ? 'alert-success' : 'alert-danger');
+  el.textContent = text;
+  el.style.display = 'block';
+}
+</script>
+{% endblock %}

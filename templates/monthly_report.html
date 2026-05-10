@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Monthly Report{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+  <h2>📈 Monthly Attendance Report</h2>
+  <form method="GET" style="display:flex;gap:.5rem;align-items:center">
+    <input type="month" name="month" value="{{ month }}" style="width:auto">
+    <button type="submit" class="btn btn-primary btn-sm">Generate</button>
+  </form>
+</div>
+
+<div class="card">
+  <p style="color:#64748b;margin-bottom:1rem">Report for <b>{{ month }}</b> — Total working days in month: <b>{{ days }}</b></p>
+  {% if report %}
+  <table>
+    <thead><tr><th>#</th><th>Name</th><th>Roll</th><th>Present</th><th>Absent</th><th>Total Days</th><th>Attendance %</th><th>Grade</th></tr></thead>
+    <tbody>
+    {% for r in report %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><b>{{ r.name }}</b></td>
+      <td>{{ r.roll }}</td>
+      <td style="color:#059669;font-weight:700">{{ r.present }}</td>
+      <td style="color:#dc2626;font-weight:700">{{ r.absent }}</td>
+      <td>{{ r.total }}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <div style="background:#e2e8f0;border-radius:999px;height:8px;width:80px;overflow:hidden">
+            <div style="background:{% if r.percentage >= 75 %}#10b981{% elif r.percentage >= 50 %}#f59e0b{% else %}#ef4444{% endif %};height:100%;width:{{ r.percentage }}%"></div>
+          </div>
+          <b>{{ r.percentage }}%</b>
+        </div>
+      </td>
+      <td>
+        {% if r.percentage >= 75 %}
+          <span class="badge badge-success">✅ Good</span>
+        {% elif r.percentage >= 50 %}
+          <span class="badge badge-warning">⚠️ Average</span>
+        {% else %}
+          <span class="badge badge-danger">❌ Poor</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:1.5rem;padding:1rem;background:#f8fafc;border-radius:8px">
+    <b>Summary:</b>
+    {% set good = report|selectattr('percentage','ge',75)|list|length %}
+    {% set avg = report|selectattr('percentage','ge',50)|list|length - good %}
+    {% set poor = report|length - good - avg %}
+    <span class="badge badge-success" style="margin-left:.5rem">✅ Good (75%+): {{ good }}</span>
+    <span class="badge badge-warning" style="margin-left:.5rem">⚠️ Average (50-74%): {{ avg }}</span>
+    <span class="badge badge-danger" style="margin-left:.5rem">❌ Poor (<50%): {{ poor }}</span>
+  </div>
+  {% else %}
+  <p style="text-align:center;color:#64748b;padding:2rem">No students registered yet.</p>
+  {% endif %}
+</div>
+<a href="{{ url_for('dashboard') }}" class="btn" style="background:#e0e7ff;color:#4f46e5">← Dashboard</a>
+{% endblock %}

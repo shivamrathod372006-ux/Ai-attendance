@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login – AI Attendance</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+  .card{background:#fff;border-radius:16px;padding:2.5rem;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .logo{text-align:center;font-size:3rem;margin-bottom:.5rem}
+  h2{text-align:center;color:#1e293b;margin-bottom:.3rem}
+  p{text-align:center;color:#64748b;font-size:.85rem;margin-bottom:1.8rem}
+  label{display:block;font-weight:600;margin-bottom:.4rem;font-size:.85rem;color:#374151}
+  input{width:100%;padding:.7rem 1rem;border:1px solid #d1d5db;border-radius:8px;font-size:.9rem;outline:none;margin-bottom:1rem;transition:.2s}
+  input:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+  .btn{width:100%;padding:.8rem;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s}
+  .btn:hover{opacity:.9;transform:translateY(-1px)}
+  .error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:8px;padding:.7rem 1rem;margin-bottom:1rem;font-size:.85rem;text-align:center}
+  .hint{text-align:center;font-size:.8rem;color:#94a3b8;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🎓</div>
+  <h2>AI Attendance</h2>
+  <p>Admin Login Panel</p>
+  {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+  <form method="POST">
+    <label>Username</label>
+    <input type="text" name="username" placeholder="admin" required>
+    <label>Password</label>
+    <input type="password" name="password" placeholder="••••••••" required>
+    <button type="submit" class="btn">🔐 Login</button>
+  </form>
+  <p class="hint">Default: admin / admin123</p>
+</div>
+</body>
+</html>
