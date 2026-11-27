@@ -1,78 +1,62 @@
-# 🎓 AI Attendance System
+# VisionAttend — AI Attendance System (React + Express + MySQL)
 
-A face-recognition based attendance system built with Python, Flask, and OpenCV.
-
----
-
-## 📦 SETUP (Windows)
-
-### Step 1: Install Python packages
-Open Command Prompt in the project folder and run:
-
-```
-pip install flask opencv-python opencv-contrib-python numpy
-```
-
-> ⚠️ IMPORTANT: You MUST install `opencv-contrib-python` (not just opencv-python)
-> because the face recognizer (LBPH) is in the contrib package.
-
-### Step 2: Run the app
-
-```
-python app.py
-```
-
-### Step 3: Open in browser
-
-```
-http://localhost:5000
-```
+A modern face-recognition attendance system built with **React**, **Vite**, **Tailwind CSS**, **Node.js / Express**, **MySQL**, and **@vladmandic/face-api**.
 
 ---
 
-## 🔐 Admin Login
-- **Username:** admin
-- **Password:** admin123
+## Setup
+
+### 1. Configure MySQL
+Ensure MySQL is running and update `server/.env` with your MySQL credentials:
+
+```env
+PORT=5000
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=your_mysql_password
+MYSQL_DATABASE=ai_attendance
+JWT_SECRET=ai_attendance_jwt_secret_2026
+```
+
+The Express server automatically creates the `ai_attendance` tables (`admins`, `students`, `attendance`) and seeds the migrated students and attendance records on startup. You can also run `server/sql/init.sql` directly in **MySQL Workbench** if preferred.
+
+### 2. Install dependencies
+```bash
+npm run install:all
+```
+
+### 3. Run the app (Frontend + Backend)
+```bash
+npm run dev
+```
+
+- **React App:** http://localhost:5173
+- **Express API:** http://localhost:5000
 
 ---
 
-## 📁 Project Structure
+## Default Admin Login
+- `admin` / `admin123`
+- `shivam` / `shivam123`
 
+---
+
+## Project Structure
 ```
 attendance_system/
-├── app.py                  ← Main Flask application
-├── requirements.txt        ← Python dependencies
-├── attendance.db           ← SQLite database (auto-created)
-├── recognizer.yml          ← Trained face model (auto-created)
-├── face_model.pkl          ← Model metadata (auto-created)
-├── faces/                  ← Face images folder (auto-created)
-│   └── {student_id}/
-│       └── face_0.jpg ...
-└── templates/
-    ├── base.html
-    ├── index.html
-    ├── login.html
-    ├── dashboard.html
-    ├── add_student.html
-    ├── mark_attendance.html
-    ├── attendance.html
-    └── monthly_report.html
+├── package.json            # Root scripts (runs API + React app together)
+├── client/                 # React + Vite + Tailwind CSS frontend
+│   ├── public/models/      # Local face-api neural network weights
+│   └── src/
+│       ├── components/     # Dark sidebar Layout
+│       ├── context/        # Auth & MySQL health context
+│       ├── lib/            # API client & face-api helpers
+│       └── pages/          # Home, Kiosk, Login, Dashboard, Enroll, Records, Report
+├── server/                 # Node.js + Express + mysql2 backend
+│   ├── .env                # MySQL connection & JWT settings
+│   ├── db.js               # MySQL pool + schema/seed initializer
+│   ├── index.js            # REST API routes
+│   └── sql/init.sql        # Standalone MySQL schema + migrated data
+└── faces/                  # Student face snapshots
 ```
-
----
-
-## 🚀 Features
-- 📸 Face detection & recognition (OpenCV LBPH)
-- 👥 Add / Delete students with face capture
-- ✅ One-click attendance marking via webcam
-- 📊 Admin dashboard with live stats
-- 📋 Attendance records with month filter
-- 📈 Monthly report with attendance percentage & grade
-
----
-
-## ⚠️ Tips
-- Capture faces in **good lighting**
-- Take **5 photos** with slightly different angles for better accuracy
-- If recognition is poor, delete and re-register the student
-- The system prevents **duplicate attendance** per day

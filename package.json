@@ -1,0 +1,15 @@
+{
+  "name": "ai-attendance-system",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI Face-Recognition Attendance System (React + Express + MySQL)",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "start": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server start\" \"npm --prefix client run preview\"",
+    "build": "npm --prefix client run build",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
